@@ -53,13 +53,17 @@ The **BMP280** measures temperature and barometric pressure, which can be used t
   - Choose between **Celsius (°C)** or **Fahrenheit (°F)**
 
 - **Les lufttrykk** - Måler barometrisk trykk
-  - Velg mellom **Pascal (Pa)** eller **Hectopascal (hPa)**
-  - Choose between **Pascal (Pa)** or **Hectopascal (hPa)**
+  - Velg mellom **Pascal (Pa)**, **Hectopascal (hPa)** eller **millibar (mBar)**
+  - Merk: 1 hPa = 1 mBar = 100 Pa
+  - Choose between **Pascal (Pa)**, **Hectopascal (hPa)** or **millibar (mBar)**
+  - Note: 1 hPa = 1 mBar = 100 Pa
 
 - **Beregn høyde** - Beregner høyde basert på lufttrykk
-  - Krever havnivåtrykk som referanse (standard: 101325 Pa)
+  - Velg enhet for havnivåtrykk: **Pa**, **hPa** eller **mBar**
+  - Standard: 1013.25 hPa (havnivå)
   - Calculates altitude based on air pressure
-  - Requires sea level pressure as reference (default: 101325 Pa)
+  - Choose unit for sea level pressure: **Pa**, **hPa** or **mBar**
+  - Default: 1013.25 hPa (sea level)
 
 ## Tilkobling / Wiring
 
@@ -100,8 +104,8 @@ basic.forever(function () {
     // Les akselerasjon i g-kraft
     serial.writeValue("Akselerasjon", rakettsensorer.lesTotalAkselerasjon(AkselerasjonEnhet.G))
 
-    // Les høyde
-    serial.writeValue("Høyde", rakettsensorer.beregnHoyde(101325))
+    // Les høyde (bruk havnivåtrykk i hPa)
+    serial.writeValue("Høyde", rakettsensorer.beregnHoyde(1013.25, TrykkEnhet.hPa))
 
     // Les temperatur
     serial.writeValue("Temp", rakettsensorer.lesTemperatur(TemperaturEnhet.Celsius))
@@ -149,7 +153,8 @@ let forrigeHoyde = 0
 let apogeum = false
 
 basic.forever(function () {
-    let hoyde = rakettsensorer.beregnHoyde(101325)
+    // Bruk dagens lufttrykk fra værstasjon som referanse (f.eks. 1013.25 hPa)
+    let hoyde = rakettsensorer.beregnHoyde(1013.25, TrykkEnhet.hPa)
 
     // Hvis høyden begynner å synke, har vi nådd apogeum
     if (hoyde < forrigeHoyde && !apogeum) {

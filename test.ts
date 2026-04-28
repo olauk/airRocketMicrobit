@@ -12,7 +12,9 @@ let totalAccel = rakettsensorer.lesTotalAkselerasjon(rakettsensorer.Akselerasjon
 // Test BMP280 sensor
 let temp = rakettsensorer.lesTemperatur(rakettsensorer.TemperaturEnhet.Celsius)
 let press = rakettsensorer.lesLufttrykk(rakettsensorer.TrykkEnhet.hPa)
-let altitude = rakettsensorer.beregnHoyde(101325)
+let pressMbar = rakettsensorer.lesLufttrykk(rakettsensorer.TrykkEnhet.mBar)
+let altitude = rakettsensorer.beregnHoyde(1013.25, rakettsensorer.TrykkEnhet.hPa)
+let altitudeFromPa = rakettsensorer.beregnHoyde(101325, rakettsensorer.TrykkEnhet.Pa)
 
 // Test avanserte funksjoner
 rakettsensorer.aktiverAktivitetsdeteksjon(10)

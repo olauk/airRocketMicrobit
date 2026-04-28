@@ -643,6 +643,7 @@ namespace rakettsensorer {
         if (enhet == TrykkEnhet.Pa) {
             return pressPa
         } else {
+            // hPa and mBar are equivalent: 1 hPa = 1 mBar = 100 Pa
             return Math.round(pressPa / 100.0 * 10) / 10
         }
     }
@@ -650,11 +651,12 @@ namespace rakettsensorer {
     /**
      * Beregn høyde basert på lufttrykk
      */
-    //% block="beregn høyde (meter) havnivåtrykk $seaLevelPa Pa"
+    //% block="beregn høyde (meter) havnivåtrykk $seaLevelPressure $enhet"
     //% group="BMP280"
     //% weight=88
-    //% seaLevelPa.defl=101325
-    export function beregnHoyde(seaLevelPa: number): number {
+    //% seaLevelPressure.defl=1013.25
+    //% enhet.defl=TrykkEnhet.hPa
+    export function beregnHoyde(seaLevelPressure: number, enhet: TrykkEnhet): number {
         // Read temperature first to get t_fine
         let rawTemp = readTempRaw()
         compensateTemp(rawTemp)
@@ -662,6 +664,14 @@ namespace rakettsensorer {
         // Now read and compensate pressure
         let rawPress = readPressRaw()
         let pressPa = compensatePress(rawPress)
+
+        // Convert sea level pressure to Pa based on selected unit
+        let seaLevelPa = seaLevelPressure
+        if (enhet == TrykkEnhet.hPa || enhet == TrykkEnhet.mBar) {
+            // Convert hPa or mBar to Pa: 1 hPa = 1 mBar = 100 Pa
+            seaLevelPa = seaLevelPressure * 100.0
+        }
+        // If Pa is selected, use value as-is
 
         // Barometric formula: h = 44330 * (1 - (p/p0)^(1/5.255))
         let altitude = 44330.0 * (1.0 - Math.pow(pressPa / seaLevelPa, 0.1903))
@@ -716,7 +726,9 @@ namespace rakettsensorer {
         //% block="Pa"
         Pa = 0,
         //% block="hPa"
-        hPa = 1
+        hPa = 1,
+        //% block="mBar"
+        mBar = 2
     }
 
     export enum InterruptType {
